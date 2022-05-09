@@ -2,7 +2,7 @@
 
 文档列表
 
-- 快速上手 [文档](start_up.md)、[视频](start_up.md)
+- 快速上手 [文档](start_up.md)、[视频](https://www.bilibili.com/video/BV13a411a7SQ)
 - [支持的Unity版本](support_versions.md)
 - [源码结构与跟踪调试](source_inspect.md)
 - [示例项目](https://github.com/focus-creative-games/huatuo_trial)
