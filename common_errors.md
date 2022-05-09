@@ -9,7 +9,7 @@
 
 ## 调试时遇到 shareMethod-&gt;methodPointer断言错误
 
-这是因为没有为相应的函数添加对应的泛型实例化。 在Debug工程(如何debug请看[源码跟踪与调试](source_inspect.md))中调试，查看函数名和类名。
+这是因为没有为相应的函数添加对应的泛型实例化。 在Debug工程(如何debug请看[源码跟踪与调试](source_inspect))中调试，查看函数名和类名。
 
 ## 遇到FileLoadException：xxxxxx/StreamingAssets/HotFix.dll 错误的问题
 

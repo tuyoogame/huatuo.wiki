@@ -38,7 +38,7 @@ il2cpp支持的平台都支持
 
 ## 支持热更新MonoBehaviour吗？
 
-完全支持。不仅能在代码中添加，也可以直接挂在热更新资源上。旧的不支持热更新的C#项目几乎零成本迁移到huatuo上。具体参见[MonoBehaviour工作流](./MonoBehaviour.md)
+完全支持。不仅能在代码中添加，也可以直接挂在热更新资源上。旧的不支持热更新的C#项目几乎零成本迁移到huatuo上。具体参见[MonoBehaviour工作流](./MonoBehaviour)
 
 ## 支持反射吗？
 
