@@ -1,15 +1,105 @@
 # 常见错误
 
-## 如果调试时遇到transform函数处理 call指令时函数找不到的问题
+## 遇到  MissingMethodException xxx 错误
 
-这是unity代码裁剪引起的。你需要在主工程中显式带上类或者函数的使用，如RefTypes.cs所做的那样。
+这是unity代码裁剪引起的，你使用常规的避免unity代码裁剪的方式处理即可。
 
-如果你是新使用huatuo的项目。建议将 [huatuo_trial](https://github.com/focus-creative-games/huatuo_trial)/Assets/Main/HuatuoLib 拷贝到你主工程，
-然后再在RefTypes.cs里添加你要引用的类型。
+常规两种做法
 
-## 调试时遇到 shareMethod-&gt;methodPointer断言错误
+- 在link.xml preserve这个函数。
+- 主工程中显式带上类或者函数的使用，如[huatuo_trial](https://github.com/focus-creative-games/huatuo_trial)中Assets/Main/HuatuoLib/RefTypes.cs所做的那样。
 
-这是因为没有为相应的函数添加对应的泛型实例化。 在Debug工程(如何debug请看[源码跟踪与调试](source_inspect))中调试，查看函数名和类名。
+## 遇到 Unity: TypeLoadException xxx 错误
+
+同样是unity代码裁剪引用的类型缺失。处理方法同上。
+
+## 遇到 MissingMethodException:MethodPointerNotImplement xxx 错误
+
+这是因为AOT泛型函数实例化缺失引起的，请 **===一定要===** 先详细看一下 **[AOT泛型限制及原理介绍](generic_limit)** 文档。
+
+解决办法为：错误日志告诉你缺失哪个AOT函数实例化，你就在主工程里加上对这个函数的调用，使得il2cpp在打包时能生成这个泛型函数的代码。 主工程里任意地方加个这个泛型AOT函数调用都可以，目前一般集中加到 RefTypes.cs 这个文件里。
+
+如果是async相关代码发生这种错误，并且泛型的参数类型为编译生成的类型， 在添加相应的object泛型实例化后仍然出错，则原因是你使用了release编译，导致编译async时生成了值类型的状态机。在Unity Editor窗口最下面的状态栏，有一个臭虫按钮可以切换 Debug/Release，切换成Debug，并且 **==务必==** 清除你的Library/ScriptAssemblies目录。
+
+### 示例1
+
+错误日志
+
+```text
+MissingMethodException:MethodPointerNotImplement System.Collections.Generic.IEnumerable'1[[System.Byte,mscorlib,Version=4.0.0.0,Culture=neutral,PublicKeyToken=b77a5c561934e089]] System.Linq.Enumerable::Skip<System.Byte>(System.Collections.Generic.IEnumerable'1[[System.Byte,mscorlib,Version=4.0.0.0,Culture=neutral,PublicKeyToken=b77a5c561934e089],System.Init32)
+```
+
+你在RefType里加上 IEnumerable.Skip&lt;byte&gt;(IEnumerable&lt;byte&gt;, int)的调用。
+
+```c#
+
+class RefTypes
+{
+
+  public void MyAOTRefs()
+  {
+      IEnumerable.Skip<byte>((IEnumerable<byte>)null, 0);
+  }
+}
+
+```
+
+### 示例2
+
+错误日志
+
+```text
+MissingMethodException:MethodPointerNotImplement void System.Collections.Generic.List<System.String>.ctor()
+```
+
+你在RefType里加上 List&lt;string&gt;.ctor() 的调用，即 new List&lt;string&gt;()。由于**泛型共享机制**，你调用 new List&lt;object&gt;() 即可。
+
+注意！值类型的空构造函数没有调用相应的构造函数，而是对应 initobj指令。因此你得用特殊的办法去引用它，比如强制装箱 (object)(new ValueTuple&lt;int,int&gt;())。
+
+```c#
+
+class RefTypes
+{
+
+  public void MyAOTRefs()
+  {
+      new List<object>();
+      _ = (object)(new ValueTuple<int, int>());
+  }
+}
+
+```
+
+
+## 遇到  "This icall is not supported by il2cpp at System.AppDomain.Load"
+
+有两种原因
+
+1. 如果非ios平台，则因为未替换libil2cpp目录
+2. 如果ios平台，因为ios平台并不从源码编译libil2cpp，而是使用随Editor打包的libil2cpp.a，你需要替换libil2cpp.a为huatuo的编译版本。
+
+## 打包时遇到 static_assert(sizeof(il2cpp_array_size_t) == 8, "array size type == 8") 的错误
+
+因为你build了32位程序。 huatuo当前只支持64位，将来才会支持32位。
+
+如果你正在打包android，请去掉armv7的target。
+
+## 打包时遇到 only support 64bit 的错误
+
+原因同上。
+
+## 遇到 Unity: TypeLoadException: Could not load type 'System.Object' from assembly 'netstandard'
+
+原因是热更新部分的Api compatible level与主工程的不一致，热更新工程使用net standard而主工程使用.net 4.x(.net framework)。一般发生在你使用独立的vs工程而不是使用unity assembly def产生的。
+解决办法为将热更新部分api compatible level切换为与主工程一致即可。
+
+如果还发生错误，则删除Library目录，重新操作一次。
+
+## 遇到 Unity: TypeLoadException: Could not load type 'System.Object' from assembly 'mscorlib'
+
+与上面的原因相似，主工程的api compatible level为 net standard而热更新工程使用.net 4.x或其他。
+
+解决办法与上一条相同。
 
 ## 遇到FileLoadException：xxxxxx/StreamingAssets/HotFix.dll 错误的问题
 
@@ -19,10 +109,6 @@
 
   1. 确定已经替换了对应的Editor 中的libil2cpp 目录
   2. 删除Unity工程中的Library目录，重新构建即可
-
-## Assembly.Load(byte[]) 出错: NotSupportedException
-
-原因是你的huatuo太旧，未实现Load(byte[])这个函数。 拉最新的huatuo，替换你的libil2cpp，重新打包就行了
 
 ## 更新huatuo代码（替换libil2cpp）后发现更新未生效
 
@@ -35,31 +121,3 @@
   1. 编译UnityPlayerStub项目，遇到问题就修改项目设置里面的 Windows SDK Version 和 Platform Toolset
   2. 编译Il2CppOutputProject 项目
   3. 启动成功
-
-## 可以运行示例项目中的async task，但自己编译后却无法出现 shareMethod->methodPointer断言异常
-
-原因是你使用了release编译，导致编译async时生成了值类型的状态机。在Unity Editor窗口最下面的状态栏，有一个臭虫按钮可以切换 Debug/Release，切换成Debug就可以了。
-
-## 遇到  "This icall is not supported by il2cpp at System.AppDomain.Load"
-
-有两种原因
-
-1. 如果非ios平台，则因为未替换libil2cpp目录
-2. 如果ios平台，因为ios平台并不从源码编译libil2cpp，而是使用随Editor打包的libil2cpp.a，你需要替换libil2cpp.a为huatuo的编译版本。
-
-## 打包时遇到 static_assert(sizeof(il2cpp_array_size_t) == 8, "array size type == 8") 的错误
-
-因为你build了32位程序。 huatuo当前只支持64位。
-
-## 遇到提示Unity: TypeLoadException: Could not load type 'System.Object' from assembly 'netstandard'
-
-原因是热更新部分的Api compatible level与主工程的不一致，热更新工程使用net standard而主工程使用.net 4.x(.net framework)。一般发生在你使用独立的vs工程而不是使用unity assembly def产生的。
-解决办法为将热更新部分api compatible level切换为与主工程一致即可。
-
-如果还发生错误，则删除Library目录，重新操作一次。
-
-## 遇到提示Unity: TypeLoadException: Could not load type 'System.Object' from assembly 'mscorlib'
-
-与上面的原因相似，主工程的api compatible level为 net standard而热更新工程使用.net 4.x或其他。
-
-解决办法与上一条相同。
