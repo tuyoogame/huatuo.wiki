@@ -18,7 +18,7 @@ struct MyVector2
 
 想在脚本中创建List&lt;MyVector2&gt; 这样的类型，通常来说是不可能的，因为List&lt;T&gt;的函数实现跟T直接相关，不同的T相应的代码不同，而List是AOT泛型类，它已经提前编译为native代码，已经无法根据T运行时得到正确的处理代码。故即使huatuo是个功能完整的的运行时，对这种AOT泛型也无法处理。
 
-本质上，因为AOT翻译导致原始IL指令元数据的缺失，进行无法创建出AOT泛型类的新类型的实例。如果原先在AOT中已经生成代码的类型，例如假设你在AOT中用过List&lt;int&gt;，则在huatuo可以完整使用。
+本质上，因为AOT翻译导致原始IL指令元数据的缺失，进行无法创建出AOT泛型函数的实例。如果原先在AOT中已经生成对应泛型函数的代码，例如假设你在AOT中用过List&lt;int&gt;.Count，则在huatuo可以使用。
 
 泛型类，尤其是泛型容器List,Dictionary之类在代码中使用如此广泛，如果因为AOT限制，导致List&lt;YourHotUpdateType&gt;都不能运行，那游戏热更新的代码受限就太大了。幸运的是，il2cpp无心插柳的一个设计极大缓解了这个问题。
 
@@ -122,6 +122,19 @@ class FooImpl : IFoo
 例子中 Show&lt;T&gt; 是泛型接口函数。 Run&lt;T&gt;是普通泛型虚函数。
 
 这些虚泛型函数又引发一个新的概念 RGCTX，机制复杂，这里不再展开讲述。但泛型虚函数，也是遵循相同的代码共享规则。
+
+## 泛型函数的共享泛型函数 计算示例
+
+泛型类型信息本身只是元数据，内存中可以构造出任意的AOT泛型类型信息，本质上缺失的是AOT泛型类的函数。
+
+对于 Class&lt;C1, C2, ...&gt;.Method&lt;M1, M2, ...&gt;(A1, A2, ...) 的AOT泛型函数为
+Class&lt;reduce(C1), reduce(C2), ...&gt;.Method&lt;reduce(M1), reduce(M2), ...&gt;(reduce(A1), reduce(A2), ...)
+
+- List&lt;string&gt;.ctor 对应共享函数为 List&lt;object&gt;.ctor
+- List&lt;int&gt;.Add(int) 对应共享函数为 List&lt;int&gt;.Add(int)
+- YourGenericClass&lt;string, int, List&lt;int&gt;&gt;.Show&lt;string, List&lt;int&gt;, int&gt;(ValueTuple&lt;int, string&gt;, string, int) 的共享函数为 YourGenericClass&lt;object, int, object&gt;.Show&lt;object, object, int&gt;(ValueTuple&lt;int, object&gt;, object, int)
+
+一个很有用的小技巧，RefTypes.cs 中添加对应AOT泛型函数的调用时，对于函数参数，通过 default(T) 来指定这个参数。
 
 ## 代码裁剪
 

@@ -54,8 +54,6 @@ MissingMethodException:MethodPointerNotImplement void System.Collections.Generic
 
 你在RefType里加上 List&lt;string&gt;.ctor() 的调用，即 new List&lt;string&gt;()。由于**泛型共享机制**，你调用 new List&lt;object&gt;() 即可。
 
-注意！值类型的空构造函数没有调用相应的构造函数，而是对应 initobj指令。因此你得用特殊的办法去引用它，比如强制装箱 (object)(new ValueTuple&lt;int,int&gt;())。
-
 ```c#
 
 class RefTypes
@@ -64,12 +62,58 @@ class RefTypes
   public void MyAOTRefs()
   {
       new List<object>();
-      _ = (object)(new ValueTuple<int, int>());
   }
 }
 
 ```
 
+### 示例3
+
+错误日志
+
+```text
+MissingMethodException:MethodPointerNotImplement void System.ValueType<System.Int32, System.String>.ctor()
+```
+
+注意！值类型的空构造函数没有调用相应的构造函数，而是对应 initobj指令。实际上你无法直接引用它，但你只要强制实例化这个类型就行了，preserve这个类的所有函数，自然就会包含.ctor函数了。
+
+实际中你可以用强制装箱 (object)(default(ValueTuple&lt;int, object&gt;))。
+
+```c#
+
+class RefTypes
+{
+
+  public void MyAOTRefs()
+  {
+      // 以下两种写法都是可以的
+      _ = (object)(new ValueTuple<int, object>());
+      _ = (object)(default(ValueTuple<int, object>));
+  }
+}
+
+```
+
+### 示例4
+
+错误日志
+
+```text
+MissingMethodException:MethodPointerNotImplement void YourGenericClass<System.Int32, List<string>>.Show<List<int>, int>(List<string>, ValueTuple<int, string>, int)
+```
+
+```c#
+
+class RefTypes
+{
+
+  public void MyAOTRefs()
+  {
+      YourGenericClass<int, object>.Show<object,int>(default(object), default(ValueTuple<int,object>), default(int));
+  }
+}
+
+```
 
 ## 遇到  "This icall is not supported by il2cpp at System.AppDomain.Load"
 
