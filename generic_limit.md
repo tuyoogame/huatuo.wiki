@@ -54,13 +54,13 @@ enum MyEnum
     A = 1,
 }
 
-enum MyEnum2 :uint8
+enum MyEnum2 : byte
 {
     A = 10,
 }
 ```
 
-MyEnum的reduce type为 Int32Enum,MyEnum2的reduce type为 Uint8Enum。
+由于enum的默认underlying type是int，因此MyEnum的reduce type为 Int32Enum,MyEnum2的reduce type为 ByteEnum。
 
 ### class引用类型
 

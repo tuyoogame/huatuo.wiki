@@ -48,9 +48,9 @@ il2cpp支持的平台都支持
 
 完整支持。 支持Thread, Task, volatile, ThreadStatic, async（部分受限）。
 
-## 支持async task吗？
+## 支持async task或者第三方task吗？
 
-支持。但只支持 返回原生类型或者class类型。 如 Task&lt;int&gt;， Task&lt;YourHotUpdateClassType&gt;
+支持。但由于编译器会为async生成多个隐藏类及状态机，其中会产生对AOT泛型函数的调用，在使用过程中需要添加适当的AOT泛型实例化。请参考[泛型共享原理](./generic_limit)和[常见错误](./common_errors)文档了解相关用法。RefTypes里也已经包含常见async aot泛型实例化示例，可参考。
 
 ## 支持多Assembly吗？
 
