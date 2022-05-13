@@ -26,3 +26,4 @@
 - Omnana
 - D [github](github.com/adiu)
 - Fly 慷慨赞助**500** [github](https://github.com/renfengyi)
+- 浅唱^^ [github](https://github.com/doitmyway)

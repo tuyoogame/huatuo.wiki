@@ -156,25 +156,10 @@ class RefTypes
 
 ## 遇到 Unity: TypeLoadException: Could not load type 'System.Object' from assembly 'netstandard'
 
-原因是热更新部分的Api compatible level与主工程的不一致，热更新工程使用net standard而主工程使用.net 4.x(.net framework)。一般发生在你使用独立的vs工程而不是使用unity assembly def产生的。
-解决办法为将热更新部分api compatible level切换为与主工程一致即可。
+目前不支持.net standard 2.0.
+解决办法为将热更新部分api compatible level切换为.net 4.x或 .net framework即可。
 
 如果还发生错误，则删除Library目录，重新操作一次。
-
-## 遇到 Unity: TypeLoadException: Could not load type 'System.Object' from assembly 'mscorlib'
-
-与上面的原因相似，主工程的api compatible level为 net standard而热更新工程使用.net 4.x或其他。
-
-解决办法与上一条相同。
-
-## 遇到FileLoadException：xxxxxx/StreamingAssets/HotFix.dll 错误的问题
-
-这是il2cpp原始代码里面抛出的，原因是在编译之前没有替换huatuo源码中的libil2cpp目录
-
-解决办法：
-
-  1. 确定已经替换了对应的Editor 中的libil2cpp 目录
-  2. 删除Unity工程中的Library目录，重新构建即可
 
 ## 更新huatuo代码（替换libil2cpp）后发现更新未生效
 
