@@ -6,6 +6,7 @@
 - [支持的Unity版本](support_versions)
 - [FAQ](./FAQ)
 - [AOT泛型限制及原理介绍](generic_limit)
+- [AOT-interpreter 桥接函数](./method_bridge)
 - [常见错误处理](./common_errors)
 - [源码结构与跟踪调试](source_inspect)
 - [示例项目](https://github.com/focus-creative-games/huatuo_trial)
