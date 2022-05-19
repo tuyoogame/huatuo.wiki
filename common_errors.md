@@ -137,6 +137,10 @@ class RefTypes
 
 ```
 
+## 遇到 ExecutionEngineException: GetManaged2NativeMethodPointer not support. xxxx 函数名
+
+这是因为这个AOT函数与interpreter之间的桥接函数不存在。请参考 [桥接函数](./method_bridge) 文档进行处理。
+
 ## 遇到  "This icall is not supported by il2cpp at System.AppDomain.Load"
 
 有两种原因

@@ -39,9 +39,13 @@ AOT部分与解释器部分的参数传递和存储方式是不一样的。比�
 
 arm64平台由于寄存器众多，导致abi调用约定非常复杂，并且android和ios有微小区别。
 
-- bool,byte,sbyte,short,char, ushort,int,uint,long,ulong,IntPtr,UIntPtr,class类型,size&lt;=8的值类型及所有引用类型如int&,Vector3&共享long签名
+- bool,byte,sbyte 共享sbyte签名
+- short,ushort,char 共享short签名
+- int,uint 共享int签名
+- long,ulong,IntPtr,UIntPtr,class类型,size&lt;=8的值类型以及所有引用类型如int&,Vector3& 共享long签名
+- float
+- double
 - size &gt;8且&lt;=16 的共享 s16签名
-- float、double共享double签名
 - Vector2(或者叫HFA2 float) (x,y为float类型)
 - Vector3(HFA3 float)
 - Vector4(FHA4 float)
@@ -52,7 +56,7 @@ arm64平台由于寄存器众多，导致abi调用约定非常复杂，并且and
 - HVA 3
 - HVA 4
 - 剩余size&gt;16的值类型参数共用 BigStructureParamAsRef签名
-- size&gt;16的值类型**返回**值，每个都是独立签名（理论上可以
+- size&gt;16的值类型**返回**值，每个都是独立签名（理论上可以共享，后面再解决）
 
 ## huatuo默认桥接函数集
 
@@ -60,13 +64,11 @@ huatuo已经扫描过Unity核心库和常见的第三方库生成了默认的桥
 
 ## 自定义桥接函数集
 
-实践项目中总会遇到一些aot函数的共享桥接函数不在默认桥接函数集中。因此提供了Editor工具，根据程序集自动生成所有桥接函数。
+实践项目中总会遇到一些aot函数的共享桥接函数不在默认桥接函数集中。因此提供了Editor工具，根据程序集自动生成所有桥接函数。 代码参见 [huatuo_trial](https://github.com/focus-creative-games/huatuo_trial) 项目
 
-相关生成代码在 Editor/Huatuo/Generators目录。菜单命令代码在GeneratorEditorCommand.cs中。
+相关生成代码在 Editor/Huatuo/Generators目录。菜单命令代码在Editor/Huatuo/HuatuoEditorHelper.cs中。
 
 菜单 Huatuo/Generate/MethodBridge_x64 生成 MethodBridge_x64.cpp。
 Huatuo/Generate/MethodBridge_arm64 生成 MethodBridge_arm64.cpp文件。
-
-实际的生成路径得看GeneratorEditorCommand中的代码。
 
 将生成好的这两个文件替换 huatuo/interpreter目录下的相应文件即可。
