@@ -160,10 +160,15 @@ class RefTypes
 
 ## 遇到 Unity: TypeLoadException: Could not load type 'System.Object' from assembly 'netstandard'
 
-目前不支持.net standard 2.0.
-解决办法为将热更新部分api compatible level切换为.net 4.x或 .net framework即可。
+目前支持.net standard 2.0，但要求主工程打包用.net standard，而热更新dll打包**必须用.net 4.x**。原因是unity使用.net standard打包时，会自动剥除.net standard的依赖，直接依赖最终的dll，导致主工程的dll列表中实际上不存在net standard这个dll，进而导致热更新dll加载时，找不到来自netstandard的对象。
+
+解决办法为编译热更新部分时api compatible level切换为.net 4.x或 .net framework即可。
+
+如果使用了第三方dll形式的插件，并且插件只支持.net standard。将插件放到主工程也能正常工作，但不能放到热更新部分。对依赖.net 4.x的插件则无限制，都能正常工作。
 
 如果还发生错误，则删除Library目录，重新操作一次。
+
+热更新dll也使用.net standard打包也是有办法正常工作的。需要在加载热更新dll前先手动加载.net standard dll，但这导致增加无谓的空间和内存占用，因此不建议这么操作。况且huatuo目前还不支持export type特性，实际上仍然是不能工作的。
 
 ## 打包生成Visual Studio Project后，编译出现错误找不到Windows SDK版本或无法打开.....\binUnityPlayerStub.lib
 

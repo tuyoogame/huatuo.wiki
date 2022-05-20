@@ -4,7 +4,7 @@
 **不在限制事项中的特性都是huatuo支持**。请不要再问huatuo是否支持某个功能。
 
 - 支持2019-2022全系列版本，但不是每个小版本都支持。具体请查看[现在支持的Unity版本](support_versions)。
-- 暂时不支持 .net standard 2.0（晚些时候会支持）
+- 支持 .net standard 2.0，但要求打主工程包用.net standard，打热更新dll用.net 4.x。原因是unity使用.net standard发布后，会自动剥去.net standard，导致类型找不到。
 - 无法创建出普通AOT泛型(**delegate、Nullable、数组(包括多维)不受限制，热更新泛型也完全不受限**)的**热更新非枚举值类型**的实例化类型的实例。 例如不支持List&lt;HotUpdateValueType&gt;但支持List&lt;int&gt;、List&lt;HotUpdateClass&gt;和List&lt;HotUpdateEnum&gt;。 具体原因见[AOT泛型限制及原理介绍](generic_limit)。这个会在7月份版本比较彻底地解决，此后不再有限制。
 - 暂时不支持返回**自定义值类型**的默认async task。async void及原生值类型如int及枚举及class类型不受限制。原因是编译器会为async默认生成 AsyncTaskMethodBuilder&lt;T&gt;的泛型类实例化，如果像ETask那样使用自定义Task及AsyncTaskMethodBuilder，则不受限制。原生async这个限制后续版本会解决。
 - **注意使用link.xml或者代码引用的方式避免unity裁减代码。避免开发期能调用，发布后却找不到函数的错误**。我们后续会提供默认模板。
