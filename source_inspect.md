@@ -49,7 +49,7 @@ huatuo解释器核心工作包括两部分：
 
 ### 创建测试工程
 
-- 准备 Unity 2020.3.7 版本。根据你的平台必须同时安装相应的il2cpp模块。
+- 准备 Unity 2020.3.33 版本。根据你的平台必须同时安装相应的il2cpp模块。
 - Project Settings 设置
   - Scripting Backend 为 IL2Cpp
   - C++ Compiler Configuration 为 Debug

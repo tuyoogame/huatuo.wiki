@@ -2,7 +2,7 @@
 
 ## 遇到  MissingMethodException xxx 错误
 
-这是unity代码裁剪引起的，你使用常规的避免unity代码裁剪的方式处理即可。
+如果未出现AOT generic method的字眼，则这是unity代码裁剪引起的函数丢失，你使用常规的避免unity代码裁剪的方式处理即可。
 
 常规两种做法
 
@@ -13,7 +13,7 @@
 
 同样是unity代码裁剪引用的类型缺失。处理方法同上。
 
-## 遇到 MissingMethodException:MethodPointerNotImplement xxx 错误
+## 遇到 MissingMethodException: AOT generic method isn't instantiated in aot module xxx 错误
 
 这是因为AOT泛型函数实例化缺失引起的，请 **===一定要===** 先详细看一下 **[AOT泛型限制及原理介绍](generic_limit)** 文档。
 
@@ -26,7 +26,7 @@
 错误日志
 
 ```text
-MissingMethodException:MethodPointerNotImplement System.Collections.Generic.IEnumerable'1[[System.Byte,mscorlib,Version=4.0.0.0,Culture=neutral,PublicKeyToken=b77a5c561934e089]] System.Linq.Enumerable::Skip<System.Byte>(System.Collections.Generic.IEnumerable'1[[System.Byte,mscorlib,Version=4.0.0.0,Culture=neutral,PublicKeyToken=b77a5c561934e089],System.Init32)
+MissingMethodException: AOT generic method isn't instantiated in aot module System.Collections.Generic.IEnumerable'1[[System.Byte,mscorlib,Version=4.0.0.0,Culture=neutral,PublicKeyToken=b77a5c561934e089]] System.Linq.Enumerable::Skip<System.Byte>(System.Collections.Generic.IEnumerable'1[[System.Byte,mscorlib,Version=4.0.0.0,Culture=neutral,PublicKeyToken=b77a5c561934e089],System.Init32)
 ```
 
 你在RefType里加上 IEnumerable.Skip&lt;byte&gt;(IEnumerable&lt;byte&gt;, int)的调用。
@@ -49,7 +49,7 @@ class RefTypes
 错误日志
 
 ```text
-MissingMethodException:MethodPointerNotImplement void System.Collections.Generic.List<System.String>.ctor()
+MissingMethodException: AOT generic method isn't instantiated in aot module void System.Collections.Generic.List<System.String>.ctor()
 ```
 
 你在RefType里加上 List&lt;string&gt;.ctor() 的调用，即 new List&lt;string&gt;()。由于**泛型共享机制**，你调用 new List&lt;object&gt;() 即可。
@@ -72,7 +72,7 @@ class RefTypes
 错误日志
 
 ```text
-MissingMethodException:MethodPointerNotImplement void System.ValueType<System.Int32, System.String>.ctor()
+MissingMethodException: AOT generic method isn't instantiated in aot module void System.ValueType<System.Int32, System.String>.ctor()
 ```
 
 注意！值类型的空构造函数没有调用相应的构造函数，而是对应 initobj指令。实际上你无法直接引用它，但你只要强制实例化这个类型就行了，preserve这个类的所有函数，自然就会包含.ctor函数了。
@@ -99,7 +99,7 @@ class RefTypes
 错误日志
 
 ```text
-MissingMethodException:MethodPointerNotImplement void YourGenericClass<System.Int32, List<string>>.Show<List<int>, int>(List<string>, ValueTuple<int, string>, int)
+MissingMethodException: AOT generic method isn't instantiated in aot module void YourGenericClass<System.Int32, List<string>>.Show<List<int>, int>(List<string>, ValueTuple<int, string>, int)
 ```
 
 ```c#
@@ -120,7 +120,7 @@ class RefTypes
 错误日志
 
 ```text
-  MissingMethodException:MethodPointerNotImplement System.Void System.Runtime.CompilerService.AsyncVoidMethodBuilder::Start<UIMgr+ShowUId__2>(UIMgr+<ShowUI>d__2)
+  MissingMethodException: AOT generic method isn't instantiated in aot module System.Void System.Runtime.CompilerService.AsyncVoidMethodBuilder::Start<UIMgr+ShowUId__2>(UIMgr+<ShowUI>d__2)
 ```
 
 ```c#
