@@ -72,3 +72,5 @@ huatuo已经扫描过Unity核心库和常见的第三方库生成了默认的桥
 Huatuo/Generate/MethodBridge_arm64 生成 MethodBridge_arm64.cpp文件。
 
 将生成好的这两个文件替换 huatuo/interpreter目录下的相应文件即可。
+
+目前扫描工具还不能智能收集泛型类实例，但可以手动提供。如果发现运行时某个泛型类的函数未能找到对应桥接函数，请手动在MethodBridgeGenerator::PrepareCustomGenericTypes函数中将相应泛型类加到列表。
