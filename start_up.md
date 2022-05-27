@@ -9,14 +9,11 @@
 ## huatuo安装和环境搭建
 
 1. 查看[支持的Unity版本](support_versions)文档，了解huatuo支持的unity版本和 [il2cpp_huatuo](https://github.com/pirunxi/il2cpp_huatuo)  huatuo之间的关系。
+1. 查看常见问题解答[FAQ](./FAQ)
+1. 安装huatuo可以使用[huatuo_upm工具](https://github.com/focus-creative-games/huatuo_upm)，但该工具在处理unity Editor安装在C盘目录下的时因为权限问题无法正确安装和卸载，对于安装于C盘下的情况需要手动下载安装。
+1. 手动安装。即将il2cpp_huatuo仓库对应分支版本的libil2cpp目录替换Editor目录下的Data/il2cpp/libil2cpp目录。将huatuo仓库的huatuo目录拷贝到Data/il2cpp/libil2cpp/目录内。安装完成后目录大致如下
 
-2. 查看常见问题解答[FAQ](./FAQ)
-
-3. 安装huatuo可以使用[huatuo_upm工具](https://github.com/focus-creative-games/huatuo_upm)，但该工具在处理unity Editor安装在C盘目录下的时因为权限问题无法正确安装和卸载，对于安装于C盘下的情况需要手动下载安装。
-
-4. 手动安装。即将il2cpp_huatuo仓库对应分支版本的libil2cpp目录替换Editor目录下的Data/il2cpp/libil2cpp目录。将huatuo仓库的huatuo目录拷贝到Data/il2cpp/libil2cpp/目录内。安装完成后目录大致如下
-
-   ```
+   ```txt
    il2cpp:
    ...
    +---build
@@ -45,6 +42,8 @@
    +---libmono
    ...
    ```
+
+1. 如果是ios包，由于ios的xcode工程直接使用了libil2cpp.a而像其他target那样从源码编译，因而需要你自己根据源码[编译libil2cpp.a](./iOSBuild),接着再替换工程里的libil2cpp.a。省事起见，你可以编译好后替换安装目录的libil2cpp.a，这样省去每次导出工程时替换的麻烦。
 
 ## 注意事项
 

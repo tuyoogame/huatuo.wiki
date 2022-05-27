@@ -15,5 +15,6 @@
 - [限制和注意事项](./limit)
 - [MonoBehaviour相关工作流](./MonoBehaviour)
 - [常用框架和库的兼容性报告](compatible)
+- [编译ios版本libil2cpp.a](./iOSBuild)
 - [已经完整接入huatuo的项目列表](./go_through_projects)
 - [知乎专栏](https://www.zhihu.com/column/c_1489549396035870720)
