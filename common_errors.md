@@ -146,7 +146,7 @@ class RefTypes
 有两种原因
 
 1. 如果非ios平台，则因为未替换libil2cpp目录
-2. 如果ios平台，因为ios平台并不从源码编译libil2cpp，而是使用随Editor打包的libil2cpp.a，你需要替换libil2cpp.a为huatuo的编译版本。
+2. 如果ios平台，因为ios平台并不从源码编译libil2cpp，而是使用随Editor打包的libil2cpp.a，你需要替换libil2cpp.a为huatuo的编译版本。编译方式请看[IOS Build](https://github.com/focus-creative-games/huatuo/blob/main/scripts/iOSBuild/iOSBuild.md)
 
 ## 打包时遇到 static_assert(sizeof(il2cpp_array_size_t) == 8, "array size type == 8") 的错误
 

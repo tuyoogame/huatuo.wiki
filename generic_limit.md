@@ -20,11 +20,17 @@ struct MyVector2
 
 本质上，因为AOT翻译导致原始IL指令元数据的缺失，进行无法创建出AOT泛型函数的实例。如果原先在AOT中已经生成对应泛型函数的代码，例如假设你在AOT中用过List&lt;int&gt;.Count，则在huatuo可以使用。
 
-泛型类，尤其是泛型容器List,Dictionary之类在代码中使用如此广泛，如果因为AOT限制，导致List&lt;YourHotUpdateType&gt;都不能运行，那游戏热更新的代码受限就太大了。幸运的是，il2cpp无心插柳的一个设计极大缓解了这个问题。
+泛型类，尤其是泛型容器List,Dictionary之类在代码中使用如此广泛，如果因为AOT限制，导致List&lt;HotUpdateType&gt;都不能运行，那游戏热更新的代码受限就太大了。幸运的是，il2cpp有泛型共享机制，对于一大部分类，只要它的共享泛型实例在AOT里存在，那它在热更新里也可以正常使用。
+
+ 以List&lt;T&gt; 举例：
+
+- 可以使用AOT中使用过的任何List的实例化类型。例如你在AOT里用过List&lt;vector3&gt;,则热更新里也可以用
+- 可以使用任意List&lt;HotUpdateEnum&gt;。 只需要你在AOT里实例化某一个List&gt;相同size的枚举类型&gt;。
+- 可以使用任意引用类型的泛型参数List&lt;HotUpdateClass&gt;。 只需要你在AOT里实例化过 List&lt;object&gt;(或任意一个引用泛型参数如List&lt;string&gt;)
+
+注意！！！**不能** 使用List&lt;热更新值类型&gt;。 因为值类型无法泛型共享，而热更新值类型不可能提前在AOT里泛型实例化。这个限制在接下来的AOT泛型版本会彻底去掉。不过即使后面去掉这个限制，对于AOT值类型，能提前泛型实例化，可以大幅提升性能（毕竟不用解释执行了）。所以后续会有工具帮助自动收集热更新模块中的泛型实例，尽量让它提前AOT实例化。
 
 ## Generic Sharing
-
-先说一下现在的缓解后的限制。 以List&lt;T&gt; 举例。你可以创建出AOT中使用过的任何List的实例化类型。 你可以对脚本中的任意自定义枚举MyHotUpdateEnum使用 List&lt;MyHotUpdateEnum&gt;。 你可以对于任意的class类型C，使用List&lt;C&gt;。
 
 il2cpp为此引入一个概念叫**泛型代码共享** [Generic Sharing](https://blog.unity.com/technology/il2cpp-internals-generic-sharing-implementation),此技术更早则源于mono。CLR中也有同样的概念，CLR认为所有引用类型实参都一样，所以可以代码共享，例如，为List&lt;String&gt;方法编译的代码可以直接用于List&lt;Stream&gt;方法，这是因为所有引用类型实参/变量只是指向托管堆的一个8字节指针（这里假设64位系统），但是对于值类型，则必须每种类型都进行代码生成，因为值类型大小不定
 
