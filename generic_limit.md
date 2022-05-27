@@ -25,7 +25,7 @@ struct MyVector2
  以List&lt;T&gt; 举例：
 
 - 可以使用AOT中使用过的任何List的实例化类型。例如你在AOT里用过List&lt;vector3&gt;,则热更新里也可以用
-- 可以使用任意List&lt;HotUpdateEnum&gt;。 只需要你在AOT里实例化某一个List&gt;相同size的枚举类型&gt;。
+- 可以使用任意List&lt;HotUpdateEnum&gt;。 只需要你在AOT里实例化某一个List&lt;相同size的枚举类型&gt;。
 - 可以使用任意引用类型的泛型参数List&lt;HotUpdateClass&gt;。 只需要你在AOT里实例化过 List&lt;object&gt;(或任意一个引用泛型参数如List&lt;string&gt;)
 
 注意！！！**不能** 使用List&lt;热更新值类型&gt;。 因为值类型无法泛型共享，而热更新值类型不可能提前在AOT里泛型实例化。这个限制在接下来的AOT泛型版本会彻底去掉。不过即使后面去掉这个限制，对于AOT值类型，能提前泛型实例化，可以大幅提升性能（毕竟不用解释执行了）。所以后续会有工具帮助自动收集热更新模块中的泛型实例，尽量让它提前AOT实例化。

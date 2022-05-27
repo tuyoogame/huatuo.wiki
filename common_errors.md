@@ -19,7 +19,10 @@
 
 解决办法为：错误日志告诉你缺失哪个AOT函数实例化，你就在主工程里加上对这个函数的调用，使得il2cpp在打包时能生成这个泛型函数的代码。 主工程里任意地方加个这个泛型AOT函数调用都可以，目前一般集中加到 RefTypes.cs 这个文件里。
 
-如果是async相关代码发生这种错误(具体见下面的示例5)，则是因为编译器为async生成了若干类及状态机及一些代码，这些隐藏生成的代码中包含了对AOT泛型函数（如示例5中void System.Runtime.CompilerService.AsyncVoidMethodBuilder::Start&lt;T&gt;(ref T)） 的调用。用常规的AOT泛型的解决办法处理它即可。但有时候，你添加了void System.Runtime.CompilerService.AsyncVoidMethodBuilder::Start&lt;StateMachine&gt;(StateMachine&)的泛型实例化，理论上能泛型共享却仍然报错，则原因是你使用了Unity editor下的release编译，导致编译async时生成了值类型的状态机（也就是示例中的UIMgr+ShowUId__2是值类型），而值类型是无法泛型共享的。解决办法为在Unity Editor窗口最下面的状态栏，有一个臭虫按钮可以切换 Debug/Release，切换成Debug，并且 **==务必==** 清除你的Library/ScriptAssemblies目录及已经打包好的dll。
+如果是async相关代码发生这种错误(具体见下面的示例5)，则是因为编译器为async生成了若干类及状态机及一些代码，这些隐藏生成的代码中包含了对AOT泛型函数（如示例5中void System.Runtime.CompilerService.AsyncVoidMethodBuilder::Start&lt;T&gt;(ref T)） 的调用。用常规的AOT泛型的解决办法处理它即可。但有时候，你添加了void System.Runtime.CompilerService.AsyncVoidMethodBuilder::Start&lt;StateMachine&gt;(StateMachine&)的泛型实例化，理论上能泛型共享却仍然报错，则原因是你的dll使用了release编译模式，编译async时生成了值类型的状态机（也就是示例中的UIMgr+ShowUId__2是值类型），而值类型是无法泛型共享的。具体情况有两种：
+
+- 如果你的热更新dll直接拷贝自Library/ScriptAssemblies目录。解决办法为在Unity Editor窗口最下面的状态栏，有一个臭虫按钮可以切换 Debug/Release，切换成Debug，并且 **==务必==** 清除你的Library/ScriptAssemblies目录及已经打包好的dll。
+- 如果你的热更新dll使用了类似huatuo_trial项目的HuatuoEditorHelper里编译代码编译出的dll。则因为你少加了`scriptCompilationSettings.options = ScriptCompilationOptions.DevelopmentBuild;`，导致编译出的dll是release模式。
 
 ### 示例1
 
