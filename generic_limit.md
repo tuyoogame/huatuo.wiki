@@ -18,7 +18,7 @@ struct MyVector2
 
 想在脚本中创建List&lt;MyVector2&gt; 这样的类型，通常来说是不可能的，因为List&lt;T&gt;的函数实现跟T直接相关，不同的T相应的代码不同，而List是AOT泛型类，它已经提前编译为native代码，已经无法根据T运行时得到正确的处理代码。故即使huatuo是个功能完整的的运行时，对这种AOT泛型也无法处理。
 
-本质上，因为AOT翻译导致原始IL指令元数据的缺失，进行无法创建出AOT泛型函数的实例。如果原先在AOT中已经生成对应泛型函数的代码，例如假设你在AOT中用过List&lt;int&gt;.Count，则在huatuo可以使用。
+本质上，因为AOT翻译导致原始IL指令元数据的缺失，进而无法创建出AOT泛型函数的实例。如果原先在AOT中已经生成对应泛型函数的代码，例如假设你在AOT中用过List&lt;int&gt;.Count，则在huatuo可以使用。
 
 泛型类，尤其是泛型容器List,Dictionary之类在代码中使用如此广泛，如果因为AOT限制，导致List&lt;HotUpdateType&gt;都不能运行，那游戏热更新的代码受限就太大了。幸运的是，il2cpp有泛型共享机制，对于一大部分类，只要它的共享泛型实例在AOT里存在，那它在热更新里也可以正常使用。
 
