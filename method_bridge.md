@@ -73,4 +73,16 @@ Huatuo/Generate/MethodBridge_arm64 生成 MethodBridge_arm64.cpp文件。
 
 将生成好的这两个文件替换 huatuo/interpreter目录下的相应文件即可。
 
-目前扫描工具还不能智能收集泛型类实例，但可以手动提供。如果发现运行时某个泛型类的函数未能找到对应桥接函数，请手动在MethodBridgeGenerator::PrepareCustomGenericTypes函数中将相应泛型类加到列表。
+**注意**!!! 目前扫描工具还不能智能收集泛型类实例的成员函数及泛型函数，因此有可能运行时会出现缺失某些桥接函数。如果发现运行时某个泛型类的函数未能找到对应桥接函数，请手动将错误日志中提示缺失的函数签名加入到MethodBridgeGenerator::PrepareCustomMethodSignatures函数的返回签名列表中。如下：
+
+```c#
+    private List<string> PrepareCustomMethodSignatures()
+    {
+        return new List<string>
+        {
+            // ExecutionEngineException: GetManaged2NativeMethodPointer. sinature:S108i8i8 not support
+            "S108i8i8",
+        };
+    }
+
+```
