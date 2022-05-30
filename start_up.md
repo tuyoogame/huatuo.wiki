@@ -1,5 +1,7 @@
 # huatuo
 
+**[推荐使用文档站查看](https://focus-creative-games.github.io/huatuo/start_up)**
+
 参考资料
 
 - [huatuo_trial 示例项目](https://github.com/focus-creative-games/huatuo_trial)
@@ -43,7 +45,7 @@
    ...
    ```
 
-1. 如果是ios包，由于ios的xcode工程直接使用了libil2cpp.a而像其他target那样从源码编译，因而需要你自己根据源码[编译libil2cpp.a](./iOSBuild),接着再替换工程里的libil2cpp.a。省事起见，你可以编译好后替换安装目录的libil2cpp.a，这样省去每次导出工程时替换的麻烦。
+1. 如果是ios包，由于ios的xcode工程直接使用了libil2cpp.a而不像其他target那样从源码编译，因而需要你自己根据源码[编译libil2cpp.a](./iOSBuild),接着再替换工程里的libil2cpp.a。省事起见，你可以编译好后替换安装目录的libil2cpp.a，这样省去每次导出工程时替换的麻烦。
 
 ## 注意事项
 
